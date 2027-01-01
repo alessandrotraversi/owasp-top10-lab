@@ -1,0 +1,7 @@
+node_modules/
+.DS_Store
+*.log
+.env
+
+# The lab app deliberately ships without a lockfile (see A03 in the dashboard).
+app/package-lock.json
