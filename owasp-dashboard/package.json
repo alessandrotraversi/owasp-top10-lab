@@ -1,0 +1,12 @@
+{
+  "name": "owasp-dashboard",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Mini OWASP Top 10:2025 scanner for ../app and a static HTML dashboard for its results. No dependencies.",
+  "scripts": {
+    "scan": "node scan.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OWASP Top 10:2025 · Dashboard for ../app</title>
+  <style>
+    :root {
+      --bg: #0d1117; --panel: #161b22; --panel2: #1c2230; --line: #2a3140;
+      --text: #e6edf3; --muted: #8b949e;
+      --critical: #f85149; --high: #f0883e; --medium: #d29922; --low: #58a6ff; --none: #3fb950;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, sans-serif; background: var(--bg); color: var(--text); }
+    header { padding: 28px 32px 8px; }
+    header h1 { margin: 0; font-size: 26px; }
+    header p { margin: 6px 0 0; color: var(--muted); font-size: 14px; }
+    main { padding: 16px 32px 48px; max-width: 1280px; }
+    .tiles { display: grid; grid-template-columns: 220px repeat(5, 1fr); gap: 14px; }
+    .tile { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+    .tile .label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+    .tile .value { font-size: 32px; font-weight: 700; margin-top: 6px; }
+    .grade { display: flex; align-items: center; gap: 16px; }
+    .donut { width: 110px; height: 110px; border-radius: 50%; display: grid; place-items: center; flex: none; }
+    .donut div { width: 78px; height: 78px; border-radius: 50%; background: var(--panel); display: grid; place-items: center; text-align: center; }
+    .donut b { font-size: 26px; display: block; line-height: 1; }
+    .donut span { font-size: 11px; color: var(--muted); }
+    h2 { font-size: 16px; margin: 30px 0 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+    .bars { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; }
+    .bar-row { display: grid; grid-template-columns: 330px 1fr 60px; align-items: center; gap: 12px; padding: 5px 0; cursor: pointer; }
+    .bar-row:hover .bar-name { color: #fff; text-decoration: underline; }
+    .bar-name { font-size: 14px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bar-track { height: 14px; background: var(--panel2); border-radius: 7px; overflow: hidden; display: flex; }
+    .bar-track i { display: block; height: 100%; }
+    .bar-pts { font-size: 13px; color: var(--muted); text-align: right; }
+    .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .chip { border: 1px solid var(--line); background: var(--panel); color: var(--text); padding: 6px 12px; border-radius: 20px; font-size: 13px; cursor: pointer; }
+    .chip.on { border-color: var(--text); background: var(--panel2); }
+    .chip .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 14px; }
+    .card { background: var(--panel); border: 1px solid var(--line); border-left: 5px solid var(--none); border-radius: 12px; padding: 16px; }
+    .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .card h3 { margin: 0; font-size: 17px; }
+    .card h3 small { color: var(--muted); font-weight: 500; margin-right: 6px; }
+    .card p.sum { color: var(--muted); font-size: 13px; margin: 8px 0 10px; }
+    .badge { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; color: #0d1117; text-transform: uppercase; white-space: nowrap; }
+    .finding { border-top: 1px solid var(--line); padding: 10px 0 4px; }
+    .finding .t { font-size: 14px; font-weight: 600; display: flex; gap: 8px; align-items: baseline; }
+    .finding .loc { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: var(--low); margin: 4px 0; }
+    .finding code { display: block; background: #0b0f15; border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; font-size: 12px; color: #c9d1d9; white-space: pre-wrap; word-break: break-all; }
+    .finding .why, .finding .fix { font-size: 13px; margin: 6px 0 0; color: #c9d1d9; }
+    .finding .fix b { color: var(--none); }
+    .finding .why b { color: var(--high); }
+    .sev { width: 9px; height: 9px; border-radius: 50%; flex: none; display: inline-block; }
+    .ok { color: var(--none); font-size: 13px; }
+    a { color: var(--low); }
+    .more { font-size: 12px; }
+    footer { color: var(--muted); font-size: 12px; margin-top: 32px; line-height: 1.6; }
+    .empty { background: var(--panel); border: 1px dashed var(--line); padding: 24px; border-radius: 12px; }
+    @media (max-width: 900px) {
+      .tiles { grid-template-columns: 1fr 1fr; }
+      .bar-row { grid-template-columns: 1fr 1fr 40px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>OWASP Top 10:2025 · Security dashboard</h1>
+    <p id="meta">Loading report…</p>
+  </header>
+  <main id="root"></main>
+
+  <!-- Written by "node scan.js". Loaded as a script so this page works by double-click (file://). -->
+  <script src="data/report.js"></script>
+  <script>
+    const SEV = ['critical', 'high', 'medium', 'low'];
+    const color = (s) => `var(--${s})`;
+    const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const root = document.getElementById('root');
+    const R = window.OWASP_REPORT;
+    let filter = new Set(SEV);
+
+    if (!R) {
+      document.getElementById('meta').textContent = 'No report found.';
+      root.innerHTML = '<div class="empty">Run <code>node scan.js</code> inside the <code>owasp-dashboard</code> folder, then reload this page.</div>';
+    } else {
+      render();
+    }
+
+    function render() {
+      const s = R.summary;
+      document.getElementById('meta').textContent =
+        `Target: ${R.target} · ${R.filesScanned} files · ${R.rulesChecked} rules · generated ${new Date(R.generatedAt).toLocaleString()}`;
+
+      // Donut: share of findings per severity.
+      let acc = 0;
+      const stops = SEV.map((k) => {
+        const from = acc; acc += s.total ? (s.bySeverity[k] / s.total) * 100 : 0;
+        return `${color(k)} ${from}% ${acc}%`;
+      }).join(', ');
+      const donutBg = s.total ? `conic-gradient(${stops})` : 'var(--none)';
+
+      const maxPts = Math.max(1, ...R.categories.map((c) => c.points));
+
+      root.innerHTML = `
+        <section class="tiles">
+          <div class="tile grade">
+            <div class="donut" style="background:${donutBg}"><div><b>${esc(s.grade)}</b><span>risk ${s.score}/100</span></div></div>
+            <div><div class="label">Overall</div><div class="value">${s.total}</div><div class="label">findings in ${s.categoriesAffected}/10</div></div>
+          </div>
+          ${SEV.map((k) => `
+            <div class="tile" style="border-top:3px solid ${color(k)}">
+              <div class="label">${k}</div><div class="value" style="color:${color(k)}">${s.bySeverity[k]}</div>
+            </div>`).join('')}
+          <div class="tile"><div class="label">Weighted points</div><div class="value">${s.points}</div>
+            <div class="label">critical 10 · high 6 · medium 3 · low 1</div></div>
+        </section>
+
+        <h2>Criticality by category</h2>
+        <section class="bars">
+          ${R.categories.map((c) => `
+            <div class="bar-row" data-jump="${c.id}">
+              <div class="bar-name"><b>${c.id}</b> ${esc(c.name)}</div>
+              <div class="bar-track">${SEV.map((k) => {
+                const pts = c.findings.filter((f) => f.severity === k).length * { critical: 10, high: 6, medium: 3, low: 1 }[k];
+                return pts ? `<i style="width:${(pts / maxPts) * 100}%;background:${color(k)}" title="${k}: ${pts} pts"></i>` : '';
+              }).join('')}</div>
+              <div class="bar-pts">${c.points} pts</div>
+            </div>`).join('')}
+        </section>
+
+        <h2>Findings</h2>
+        <div class="filters">
+          ${SEV.map((k) => `<button class="chip ${filter.has(k) ? 'on' : ''}" data-sev="${k}"><span class="dot" style="background:${color(k)}"></span>${k} (${s.bySeverity[k]})</button>`).join('')}
+        </div>
+        <section class="cards">
+          ${R.categories.map(card).join('')}
+        </section>
+
+        <footer>
+          Teaching scanner: simple pattern checks (see <code>rules.js</code>), so it can miss issues and flag false positives.
+          Real audits combine tools like Semgrep, CodeQL, npm audit, Trivy and OWASP ZAP with manual review.<br>
+          Category names and descriptions: <a href="https://top10.owasp.org/2025/" target="_blank" rel="noopener">OWASP Top 10:2025</a>.
+        </footer>`;
+
+      root.querySelectorAll('.chip').forEach((b) => b.onclick = () => {
+        const k = b.dataset.sev;
+        filter.has(k) ? filter.delete(k) : filter.add(k);
+        if (!filter.size) filter = new Set(SEV);
+        render();
+      });
+      root.querySelectorAll('[data-jump]').forEach((r) => r.onclick = () =>
+        document.getElementById(`cat-${r.dataset.jump}`).scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    }
+
+    function card(c) {
+      const list = c.findings.filter((f) => filter.has(f.severity));
+      return `
+        <article class="card" id="cat-${c.id}" style="border-left-color:${color(c.rating)}">
+          <div class="card-head">
+            <h3><small>${c.id}</small>${esc(c.name)}</h3>
+            <span class="badge" style="background:${color(c.rating)}">${c.rating === 'none' ? 'no findings' : c.rating}</span>
+          </div>
+          <p class="sum">${esc(c.summary)} <a class="more" href="${c.url}" target="_blank" rel="noopener">OWASP page ↗</a></p>
+          ${c.count === 0 ? '<div class="ok">✓ Nothing detected by the current rules.</div>' : ''}
+          ${c.count && !list.length ? '<div class="ok">Hidden by the severity filter.</div>' : ''}
+          ${list.map((f) => `
+            <div class="finding">
+              <div class="t"><span class="sev" style="background:${color(f.severity)}"></span>${esc(f.title)}</div>
+              <div class="loc">${esc(R.target.replace(/^(\.\.\/)+/, ""))}/${esc(f.file)}:${f.line} · ${esc(f.rule)} · ${f.severity}</div>
+              <code>${esc(f.snippet)}</code>
+              <p class="why"><b>Risk:</b> ${esc(f.why)}</p>
+              <p class="fix"><b>Fix:</b> ${esc(f.fix)}</p>
+            </div>`).join('')}
+        </article>`;
+    }
+  </script>
+</body>
+</html>
