@@ -23,6 +23,8 @@ owasp-top10-lab/
 
 **The idea:** `app/` is a realistic little product, and `owasp-dashboard/` audits it like a security review would, category by category, with a criticality rating for each finding.
 
+![The dashboard: overall grade, findings by severity and criticality for each OWASP category](docs/images/dashboard-overview.png)
+
 > [!WARNING]
 > **`app/` is intentionally vulnerable.** It contains SQL injection, XSS, broken access control, hard-coded secrets and more, on purpose, for learning.
 > Run it **only on your own machine**. It listens on `127.0.0.1` only. **Never deploy it** or expose it to a network.
@@ -62,6 +64,25 @@ open index.html       # macOS; on Linux: xdg-open index.html, or just double-cli
 ```
 
 A report is already committed, so `index.html` works even before you run the scan.
+
+![Running node scan.js in the terminal](docs/images/scan-terminal.gif)
+
+Click a category to open a description of what it covers and which rules flagged the app, then scroll to the findings:
+
+![Opening categories in the dashboard and scrolling to the findings](docs/images/dashboard-walkthrough.gif)
+
+<details>
+<summary>More screenshots</summary>
+
+**A category opened:** what it means, typical impact, defence, and the rules that fired.
+
+![A01 Broken Access Control expanded](docs/images/dashboard-category-detail.png)
+
+**Findings:** one card per category, each finding with file and line, the code, the risk and the fix.
+
+![Findings cards for A01, A02 and A03](docs/images/dashboard-findings.png)
+
+</details>
 
 ### 2. Run the vulnerable app
 
