@@ -33,6 +33,16 @@
     .bar-track { height: 14px; background: var(--panel2); border-radius: 7px; overflow: hidden; display: flex; }
     .bar-track i { display: block; height: 100%; }
     .bar-pts { font-size: 13px; color: var(--muted); text-align: right; }
+    .bar-row:focus-visible { outline: 2px solid var(--low); outline-offset: 2px; border-radius: 6px; }
+    .chev { display: inline-block; width: 14px; color: var(--muted); transition: transform .15s; }
+    .bar-row[aria-expanded="true"] .chev { transform: rotate(90deg); }
+    .bar-detail { margin: 2px 0 10px 14px; padding: 12px 14px; background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; font-size: 13px; color: #c9d1d9; line-height: 1.55; }
+    .bar-detail p { margin: 0 0 8px; }
+    .bar-detail h4 { margin: 10px 0 6px; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; font-weight: 600; }
+    .bar-detail ul { margin: 0 0 10px; padding-left: 0; list-style: none; }
+    .bar-detail li { display: flex; gap: 8px; align-items: baseline; padding: 2px 0; }
+    .bar-detail li code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: var(--muted); }
+    .linkbtn { background: none; border: 0; padding: 0; color: var(--low); font: inherit; cursor: pointer; text-decoration: underline; }
     .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
     .chip { border: 1px solid var(--line); background: var(--panel); color: var(--text); padding: 6px 12px; border-radius: 20px; font-size: 13px; cursor: pointer; }
     .chip.on { border-color: var(--text); background: var(--panel2); }
@@ -79,6 +89,20 @@
     const root = document.getElementById('root');
     const R = window.OWASP_REPORT;
     let filter = new Set(SEV);
+    const openCats = new Set();
+    // Longer explanation of each category, shown when its bar is clicked.
+    const DETAILS = {
+      A01: ['Access control decides what an authenticated (or anonymous) user is allowed to do. When it is missing or enforced only in the UI, attackers call the API directly: they change an id in the URL to read someone else\'s record (IDOR), reach admin endpoints that only check that a user is logged in, or choose file paths and storage keys that land outside their own area.', 'Typical impact: data of every user exposed, privilege escalation to admin, files overwritten. The defence is deny-by-default, with server-side checks of role and ownership on every request.'],
+      A02: ['Covers everything that is insecure because of how the app, server, container or cloud is set up rather than how the code is written: permissive CORS, public storage buckets, verbose error pages with stack traces, default headers that reveal the framework, missing protective headers (CSP, HSTS) and containers running as root.', 'These issues are easy to introduce and easy to scan for. The defence is a hardened, repeatable configuration reviewed like code, with least privilege everywhere.'],
+      A03: ['New in 2025 as its own category: risks that enter through dependencies, base images and the build pipeline. Versions left as "*" or "latest", no committed lockfile, floating Docker tags and "npm install" in the build all mean that code nobody reviewed can arrive in production, including a hijacked or typosquatted package.', 'The defence is pinned versions, a committed lockfile installed with "npm ci", pinned image digests, and tools such as npm audit or Trivy in CI.'],
+      A04: ['Failures to protect data with cryptography, or using it wrongly: secrets and signing keys hard-coded in the repository, passwords stored with fast, broken hashes like MD5 or SHA-1 without a salt, weak randomness, and sensitive data sent or stored in clear text.', 'A leaked key lets anyone forge tokens; weak password hashes are cracked in seconds once the database leaks. Use a secret manager, rotate exposed keys, and hash passwords with argon2id, scrypt or bcrypt.'],
+      A05: ['Untrusted input is mixed into something that gets interpreted: SQL built with string interpolation, HTML inserted with innerHTML (cross-site scripting), shell commands, eval or template engines. The attacker\'s data then becomes code.', 'SQL injection can read or change the entire database; XSS runs script in victims\' browsers and steals sessions. The defence is parameterized queries, safe DOM APIs or sanitizing, and never passing input to eval or a shell.'],
+      A06: ['Flaws in the design of a feature rather than a single wrong line: a password-reset flow that returns the secret code to whoever asked, codes made with predictable randomness or with too few possible values, missing limits on attempts, business rules that can be skipped.', 'No patch to one line fixes these; the flow has to be rethought. Threat modelling and abuse cases during design catch them early.'],
+      A07: ['Weaknesses in proving who a user is and keeping that proof safe: default or trivial credentials, no rate limiting or lockout on login, session tokens that never expire, and tokens stored where any script can read them (localStorage).', 'Attackers use credential stuffing and brute force, or steal a token once and keep it forever. The defence is no default accounts, rate limits and MFA, short-lived tokens and HttpOnly, Secure, SameSite cookies.'],
+      A08: ['Code or data is trusted without checking that it is genuine or safe: scripts loaded from a CDN without Subresource Integrity, unsafe deserialization, and recursive merges of user JSON that let a "__proto__" key pollute Object.prototype for the whole process.', 'A compromised CDN runs its code in your page; prototype pollution can bypass checks or crash the server. Verify integrity hashes, validate input with a schema and block dangerous keys.'],
+      A09: ['Without useful logs and alerts, attacks go unnoticed and cannot be investigated. This covers failed logins and access denials that are never recorded or alerted on, and the opposite problem: logs that contain passwords, tokens or personal data.', 'The defence is structured logs of security events (who, what, when, from where) with sensitive fields redacted, plus alerts on spikes such as many failed logins.'],
+      A10: ['New in 2025: how the app behaves when something goes wrong. Security checks that fail open (letting a request in when the check throws), errors caught and silently ignored, and raw error messages that reveal internals all turn unusual conditions into vulnerabilities.', 'The defence is to fail closed in authentication and authorization, log and handle every caught error explicitly, and return generic messages to clients.']
+    };
 
     if (!R) {
       document.getElementById('meta').textContent = 'No report found.';
@@ -119,14 +143,14 @@
         <h2>Criticality by category</h2>
         <section class="bars">
           ${R.categories.map((c) => `
-            <div class="bar-row" data-jump="${c.id}">
-              <div class="bar-name"><b>${c.id}</b> ${esc(c.name)}</div>
+            <div class="bar-row" data-toggle="${c.id}" role="button" tabindex="0" aria-expanded="${openCats.has(c.id)}">
+              <div class="bar-name"><span class="chev">▸</span><b>${c.id}</b> ${esc(c.name)}</div>
               <div class="bar-track">${SEV.map((k) => {
                 const pts = c.findings.filter((f) => f.severity === k).length * { critical: 10, high: 6, medium: 3, low: 1 }[k];
                 return pts ? `<i style="width:${(pts / maxPts) * 100}%;background:${color(k)}" title="${k}: ${pts} pts"></i>` : '';
               }).join('')}</div>
               <div class="bar-pts">${c.points} pts</div>
-            </div>`).join('')}
+            </div>${openCats.has(c.id) ? detail(c) : ''}`).join('')}
         </section>
 
         <h2>Findings</h2>
@@ -149,8 +173,32 @@
         if (!filter.size) filter = new Set(SEV);
         render();
       });
+      root.querySelectorAll('[data-toggle]').forEach((r) => {
+        const toggle = () => {
+          const id = r.dataset.toggle;
+          openCats.has(id) ? openCats.delete(id) : openCats.add(id);
+          render();
+          const again = root.querySelector(`[data-toggle="${id}"]`);
+          if (again) again.focus({ preventScroll: true });
+        };
+        r.onclick = toggle;
+        r.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } };
+      });
       root.querySelectorAll('[data-jump]').forEach((r) => r.onclick = () =>
         document.getElementById(`cat-${r.dataset.jump}`).scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    }
+
+    function detail(c) {
+      const paras = (DETAILS[c.id] || [c.summary]).map((p) => `<p>${esc(p)}</p>`).join('');
+      const rules = [];
+      c.findings.forEach((f) => { if (!rules.some((r) => r.rule === f.rule)) rules.push(f); });
+      return `
+        <div class="bar-detail">
+          ${paras}
+          <h4>Rules that flagged this app</h4>
+          ${rules.length ? `<ul>${rules.map((f) => `<li><span class="sev" style="background:${color(f.severity)}"></span><span>${esc(f.title)} <code>${esc(f.rule)}</code></span></li>`).join('')}</ul>` : '<p class="ok">✓ Nothing detected by the current rules.</p>'}
+          <button class="linkbtn" data-jump="${c.id}">Go to the ${c.count} finding${c.count === 1 ? '' : 's'} ↓</button> · <a href="${c.url}" target="_blank" rel="noopener">OWASP page ↗</a>
+        </div>`;
     }
 
     function card(c) {

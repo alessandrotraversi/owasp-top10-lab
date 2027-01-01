@@ -1,7 +1,7 @@
 window.OWASP_REPORT = {
   "tool": "owasp-top10-lab mini scanner",
   "edition": "OWASP Top 10:2025",
-  "generatedAt": "2027-01-01T14:54:30.498Z",
+  "generatedAt": "2027-01-01T15:10:11.648Z",
   "target": "../app",
   "filesScanned": 9,
   "rulesChecked": 30,
