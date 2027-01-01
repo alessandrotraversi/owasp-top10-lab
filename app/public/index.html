@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lab Notes · intentionally vulnerable</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- [OWASP A08:2025 Software or Data Integrity Failures]
+       Third-party script from a CDN with no Subresource Integrity (integrity="sha384-...").
+       If the CDN or the package is compromised, its code runs inside our page.
+       Fix: add integrity + crossorigin attributes, or self-host a pinned copy. -->
+  <script src="https://cdn.jsdelivr.net/npm/dayjs@1/dayjs.min.js"></script>
+</head>
+<body>
+  <div class="banner">⚠️ Study app with INTENTIONAL vulnerabilities (OWASP Top 10:2025). Local use only.</div>
+  <main>
+    <h1>Lab Notes</h1>
+
+    <section id="login-box" class="card">
+      <h2>Login</h2>
+      <p class="hint">Try <code>alice / alice-lab-pass</code>, or the default <code>admin / admin</code>.</p>
+      <input id="username" placeholder="username">
+      <input id="password" type="password" placeholder="password">
+      <button id="login-btn">Login</button>
+      <details>
+        <summary>Forgot password?</summary>
+        <input id="reset-user" placeholder="username">
+        <button id="reset-btn">Send reset code</button>
+        <pre id="reset-out"></pre>
+      </details>
+    </section>
+
+    <section id="app-box" class="card hidden">
+      <p>Logged in as <strong id="who"></strong> <button id="logout-btn">Logout</button></p>
+
+      <h2>My notes</h2>
+      <ul id="notes"></ul>
+      <div id="note-view" class="note"></div>
+
+      <h2>Search</h2>
+      <input id="q" placeholder="search titles (try: %' OR 1=1 --)">
+      <button id="search-btn">Search</button>
+      <ul id="results"></ul>
+
+      <h2>Upload a file (S3 on LocalStack)</h2>
+      <input id="file" type="file">
+      <button id="upload-btn">Upload</button>
+      <pre id="upload-out"></pre>
+
+      <h2>Admin</h2>
+      <button id="admin-btn">Load all users</button>
+      <pre id="admin-out"></pre>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

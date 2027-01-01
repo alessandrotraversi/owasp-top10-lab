@@ -1,0 +1,17 @@
+{
+  "name": "owasp-lab-notes-app",
+  "version": "0.1.0",
+  "private": true,
+  "description": "INTENTIONALLY VULNERABLE study app for the OWASP Top 10:2025. Local use only. Never deploy.",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning src/server.js"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "latest",
+    "express": "*"
+  }
+}
