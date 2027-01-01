@@ -17,6 +17,7 @@ owasp-top10-lab/
 └── owasp-dashboard/     ← 2. THE ANALYSIS: scans app/ and shows the results visually
     ├── rules.js         ←    one or more detection rules per Top 10 category
     ├── scan.js          ←    runs the rules on ../app and writes data/report.json
+    ├── deep-scan.js     ←    optional: rules + an AI review with Claude (needs your API key)
     ├── index.html       ←    the dashboard (open it in a browser)
     └── data/            ←    generated report
 ```
@@ -120,6 +121,26 @@ curl -s http://127.0.0.1:3000/api/admin/users
 curl -s -X POST http://127.0.0.1:3000/api/reset-request -H 'Content-Type: application/json' -d '{"username":"bob"}'
 ```
 
+### 4. Optional: AI deep scan with Claude
+
+`scan.js` only knows its 30 fixed rules. `deep-scan.js` runs the same rules as a base, then sends the source of `app/` to the [Claude API](https://platform.claude.com/docs) and asks for findings mapped to the OWASP Top 10:2025, including logic and design flaws that patterns miss. The two lists are merged, duplicates removed, and the dashboard marks AI findings with an **AI** badge.
+
+> [!IMPORTANT]
+> **You need your own Anthropic API key, and each run costs API usage** (the whole `app/` folder, about 23 KB of code, is sent once per run). The source code of the scanned folder is sent to Anthropic's API. The rule-based `node scan.js` stays free and offline.
+
+```bash
+cd owasp-dashboard
+npm install                      # installs the official @anthropic-ai/sdk
+cp .env.example .env             # then put your key in .env: ANTHROPIC_API_KEY=sk-ant-...
+#   or: export ANTHROPIC_API_KEY=sk-ant-...
+npm run deep-scan:dry-run        # free: shows which files would be sent
+npm run deep-scan                # calls Claude, merges results into data/report.json
+```
+
+Get a key at [platform.claude.com](https://platform.claude.com) under API keys. `.env` is git-ignored: never commit a real key. Without a key the script stops with a message and leaves the current report untouched.
+
+Details: model `claude-opus-5-6` with adaptive thinking and structured JSON output, so every finding has the same shape as the rule findings (category, severity, file, line, snippet, risk, fix). If the model declines the request, the API's server-side fallback retries it on another model. AI findings can be wrong: treat them as leads to check by hand, not as verdicts.
+
 ---
 
 ## Suggested study loop
@@ -138,6 +159,8 @@ curl -s -X POST http://127.0.0.1:3000/api/reset-request -H 'Content-Type: applic
 - **Dependencies / supply chain**: `npm audit`, OWASP Dependency-Check, Trivy, SBOMs
 - **DAST** (attacking the running app): OWASP ZAP
 - and manual review, because design flaws (A06) rarely show up in a pattern.
+
+`deep-scan.js` adds an LLM reviewer on top of the rules, which is closer to how AI-assisted code review tools work, but it is still no substitute for the tools and the manual review above.
 
 Criticality weights: critical 10 · high 6 · medium 3 · low 1. The overall risk score (0-100) and grade (A-F) come from the total weighted points.
 

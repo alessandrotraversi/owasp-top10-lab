@@ -1,7 +1,7 @@
 window.OWASP_REPORT = {
   "tool": "owasp-top10-lab mini scanner",
   "edition": "OWASP Top 10:2025",
-  "generatedAt": "2027-01-01T15:10:11.648Z",
+  "generatedAt": "2027-01-01T15:19:26.559Z",
   "target": "../app",
   "filesScanned": 9,
   "rulesChecked": 30,
@@ -37,7 +37,8 @@ window.OWASP_REPORT = {
           "line": 135,
           "snippet": "app.get('/api/admin/users', requireAuth, (req, res) => {",
           "why": "The admin endpoint only requires a login, so every user (or a guest) gets admin data.",
-          "fix": "Check req.user.role === \"admin\" (or use a dedicated authorization middleware) and return 403 otherwise."
+          "fix": "Check req.user.role === \"admin\" (or use a dedicated authorization middleware) and return 403 otherwise.",
+          "source": "rule"
         },
         {
           "rule": "A01-IDOR",
@@ -48,7 +49,8 @@ window.OWASP_REPORT = {
           "line": 80,
           "snippet": "const note = db.prepare('SELECT * FROM notes WHERE id = ?').get(req.params.id);",
           "why": "Any logged-in user can read any note by changing the id in the URL.",
-          "fix": "Add \"AND owner_id = ?\" with the current user id, or check ownership before returning."
+          "fix": "Add \"AND owner_id = ?\" with the current user id, or check ownership before returning.",
+          "source": "rule"
         },
         {
           "rule": "A01-USER-KEY",
@@ -59,7 +61,8 @@ window.OWASP_REPORT = {
           "line": 127,
           "snippet": "const url = await saveFile(req.query.filename, req.body, req.headers['content-type']);",
           "why": "A user-chosen object key lets people overwrite or place files outside their own folder.",
-          "fix": "Build the key server-side from the user id and a random UUID; allow-list file types."
+          "fix": "Build the key server-side from the user id and a random UUID; allow-list file types.",
+          "source": "rule"
         }
       ]
     },
@@ -81,7 +84,8 @@ window.OWASP_REPORT = {
           "line": 33,
           "snippet": "ACL: 'public-read',",
           "why": "Every file users upload can be downloaded by anyone who knows or guesses the URL.",
-          "fix": "Keep the bucket private (Block Public Access) and serve files with short-lived presigned URLs."
+          "fix": "Keep the bucket private (Block Public Access) and serve files with short-lived presigned URLs.",
+          "source": "rule"
         },
         {
           "rule": "A02-ROOT",
@@ -92,7 +96,8 @@ window.OWASP_REPORT = {
           "line": 17,
           "snippet": "no USER instruction",
           "why": "A bug in the app gives the attacker root inside the container.",
-          "fix": "Add \"USER node\" before CMD."
+          "fix": "Add \"USER node\" before CMD.",
+          "source": "rule"
         },
         {
           "rule": "A02-CORS",
@@ -103,7 +108,8 @@ window.OWASP_REPORT = {
           "line": 21,
           "snippet": "res.setHeader('Access-Control-Allow-Origin', '*');",
           "why": "Any website can call the API from a visitor's browser.",
-          "fix": "Allow-list the exact origins that need access."
+          "fix": "Allow-list the exact origins that need access.",
+          "source": "rule"
         },
         {
           "rule": "A02-STACK",
@@ -114,7 +120,8 @@ window.OWASP_REPORT = {
           "line": 149,
           "snippet": "res.status(500).json({ error: err.message, stack: err.stack });",
           "why": "Internal paths, library versions and logic are disclosed to attackers.",
-          "fix": "Log the detail server-side; return a generic message with a correlation id."
+          "fix": "Log the detail server-side; return a generic message with a correlation id.",
+          "source": "rule"
         },
         {
           "rule": "A02-POWERED-BY",
@@ -125,7 +132,8 @@ window.OWASP_REPORT = {
           "line": 12,
           "snippet": "const app = express();",
           "why": "Default headers reveal the framework and no protective headers (CSP, HSTS, etc.) are set.",
-          "fix": "app.disable(\"x-powered-by\") and add helmet() with a Content-Security-Policy."
+          "fix": "app.disable(\"x-powered-by\") and add helmet() with a Content-Security-Policy.",
+          "source": "rule"
         }
       ]
     },
@@ -147,7 +155,8 @@ window.OWASP_REPORT = {
           "line": 14,
           "snippet": "\"@aws-sdk/client-s3\": \"latest\",",
           "why": "Every install can pull a new, unreviewed version, including a hijacked one.",
-          "fix": "Use exact or caret versions and commit package-lock.json."
+          "fix": "Use exact or caret versions and commit package-lock.json.",
+          "source": "rule"
         },
         {
           "rule": "A03-UNPINNED",
@@ -158,7 +167,8 @@ window.OWASP_REPORT = {
           "line": 15,
           "snippet": "\"express\": \"*\"",
           "why": "Every install can pull a new, unreviewed version, including a hijacked one.",
-          "fix": "Use exact or caret versions and commit package-lock.json."
+          "fix": "Use exact or caret versions and commit package-lock.json.",
+          "source": "rule"
         },
         {
           "rule": "A03-LATEST-IMAGE",
@@ -169,7 +179,8 @@ window.OWASP_REPORT = {
           "line": 5,
           "snippet": "FROM node:latest",
           "why": "The base image can change between builds with no review.",
-          "fix": "Pin a version (node:22.13-alpine) or, better, an image digest."
+          "fix": "Pin a version (node:22.13-alpine) or, better, an image digest.",
+          "source": "rule"
         },
         {
           "rule": "A03-NO-LOCK",
@@ -180,7 +191,8 @@ window.OWASP_REPORT = {
           "line": 1,
           "snippet": "package-lock.json missing",
           "why": "Without a lockfile, builds are not reproducible and transitive dependencies can change silently.",
-          "fix": "Commit package-lock.json and install with \"npm ci\"."
+          "fix": "Commit package-lock.json and install with \"npm ci\".",
+          "source": "rule"
         },
         {
           "rule": "A03-NPM-INSTALL",
@@ -191,7 +203,8 @@ window.OWASP_REPORT = {
           "line": 9,
           "snippet": "RUN npm install",
           "why": "\"npm install\" may update versions; \"npm ci\" installs exactly what the lockfile says.",
-          "fix": "RUN npm ci --omit=dev"
+          "fix": "RUN npm ci --omit=dev",
+          "source": "rule"
         }
       ]
     },
@@ -213,7 +226,8 @@ window.OWASP_REPORT = {
           "line": 9,
           "snippet": "const TOKEN_SECRET = 'lab-hardcoded-signing-key';",
           "why": "Anyone with the repository can forge tokens or use the key.",
-          "fix": "Read secrets from the environment or a secret manager; rotate the leaked one."
+          "fix": "Read secrets from the environment or a secret manager; rotate the leaked one.",
+          "source": "rule"
         },
         {
           "rule": "A04-WEAK-HASH",
@@ -224,7 +238,8 @@ window.OWASP_REPORT = {
           "line": 13,
           "snippet": "return crypto.createHash('md5').update(plain).digest('hex');",
           "why": "MD5 and SHA-1 are fast and broken; unsalted password hashes are cracked in seconds.",
-          "fix": "Use argon2id, scrypt (crypto.scrypt) or bcrypt with a per-user salt."
+          "fix": "Use argon2id, scrypt (crypto.scrypt) or bcrypt with a per-user salt.",
+          "source": "rule"
         }
       ]
     },
@@ -246,7 +261,8 @@ window.OWASP_REPORT = {
           "line": 90,
           "snippet": "const rows = db.prepare(`SELECT id, title, body FROM notes WHERE owner_id = ${req.user.id} AND title LIKE '%${q}%'`).all();",
           "why": "User input becomes part of the SQL: an attacker can read or change any data.",
-          "fix": "Use parameterized queries (placeholders \"?\") for every value."
+          "fix": "Use parameterized queries (placeholders \"?\") for every value.",
+          "source": "rule"
         },
         {
           "rule": "A05-XSS",
@@ -257,7 +273,8 @@ window.OWASP_REPORT = {
           "line": 42,
           "snippet": "$('note-view').innerHTML = `<h3>${note.title}</h3><p>${note.body}</p>`;",
           "why": "HTML in a note or search result runs as script in the victim's browser.",
-          "fix": "Use textContent / createElement, or sanitize with DOMPurify."
+          "fix": "Use textContent / createElement, or sanitize with DOMPurify.",
+          "source": "rule"
         }
       ]
     },
@@ -279,7 +296,8 @@ window.OWASP_REPORT = {
           "line": 58,
           "snippet": "res.json({ message: 'reset code generated', resetCode });",
           "why": "Whoever asks for a reset gets the code: anyone can take over any account.",
-          "fix": "Send the reset link only to the verified email; never return it to the caller."
+          "fix": "Send the reset link only to the verified email; never return it to the caller.",
+          "source": "rule"
         },
         {
           "rule": "A06-WEAK-RANDOM",
@@ -290,7 +308,8 @@ window.OWASP_REPORT = {
           "line": 56,
           "snippet": "const resetCode = String(Math.floor(Math.random() * 10000)).padStart(4, '0');",
           "why": "Math.random() is predictable and a 4-digit code has only 10,000 values.",
-          "fix": "crypto.randomBytes(32) for tokens, with expiry and limited attempts."
+          "fix": "crypto.randomBytes(32) for tokens, with expiry and limited attempts.",
+          "source": "rule"
         }
       ]
     },
@@ -312,7 +331,8 @@ window.OWASP_REPORT = {
           "line": 38,
           "snippet": "addUser.run('admin', hashPassword('admin'), 'admin');",
           "why": "Default passwords are the first thing attackers try.",
-          "fix": "No default accounts; force a strong password at first setup."
+          "fix": "No default accounts; force a strong password at first setup.",
+          "source": "rule"
         },
         {
           "rule": "A07-LOCALSTORAGE",
@@ -323,7 +343,8 @@ window.OWASP_REPORT = {
           "line": 52,
           "snippet": "localStorage.setItem('token', token);",
           "why": "Any script on the page (e.g. via XSS) can read and steal the session.",
-          "fix": "Use an HttpOnly, Secure, SameSite cookie."
+          "fix": "Use an HttpOnly, Secure, SameSite cookie.",
+          "source": "rule"
         },
         {
           "rule": "A07-NO-EXPIRY",
@@ -334,7 +355,8 @@ window.OWASP_REPORT = {
           "line": 11,
           "snippet": "function sign(payload) { ... }",
           "why": "A stolen token stays valid forever.",
-          "fix": "Add an \"exp\" claim (e.g. 15 minutes) and refresh tokens."
+          "fix": "Add an \"exp\" claim (e.g. 15 minutes) and refresh tokens.",
+          "source": "rule"
         },
         {
           "rule": "A07-NO-RATE-LIMIT",
@@ -345,7 +367,8 @@ window.OWASP_REPORT = {
           "line": 27,
           "snippet": "app.post('/api/login', ...)",
           "why": "Unlimited password guessing (brute force, credential stuffing).",
-          "fix": "Rate-limit by IP and account (e.g. express-rate-limit), add MFA for admins."
+          "fix": "Rate-limit by IP and account (e.g. express-rate-limit), add MFA for admins.",
+          "source": "rule"
         }
       ]
     },
@@ -367,7 +390,8 @@ window.OWASP_REPORT = {
           "line": 102,
           "snippet": "function merge(target, source) { for (const key in source) ... }",
           "why": "A payload with \"__proto__\" changes Object.prototype for the whole process.",
-          "fix": "Validate input with a schema and skip __proto__, constructor and prototype keys."
+          "fix": "Validate input with a schema and skip __proto__, constructor and prototype keys.",
+          "source": "rule"
         },
         {
           "rule": "A08-NO-SRI",
@@ -378,7 +402,8 @@ window.OWASP_REPORT = {
           "line": 12,
           "snippet": "<script src=\"https://cdn.jsdelivr.net/npm/dayjs@1/dayjs.min.js\"></script>",
           "why": "If the CDN or package is compromised, its code runs in your page.",
-          "fix": "Add integrity=\"sha384-...\" crossorigin=\"anonymous\", or self-host a pinned copy."
+          "fix": "Add integrity=\"sha384-...\" crossorigin=\"anonymous\", or self-host a pinned copy.",
+          "source": "rule"
         }
       ]
     },
@@ -400,7 +425,8 @@ window.OWASP_REPORT = {
           "line": 31,
           "snippet": "console.log('login attempt', req.body);",
           "why": "Passwords and personal data end up in plain text in log files.",
-          "fix": "Log events and ids only; redact sensitive fields."
+          "fix": "Log events and ids only; redact sensitive fields.",
+          "source": "rule"
         },
         {
           "rule": "A09-NO-AUDIT",
@@ -411,7 +437,8 @@ window.OWASP_REPORT = {
           "line": 32,
           "snippet": "if (!user) return res.status(401).json({ error: 'invalid token' });",
           "why": "Brute-force and credential-stuffing attacks go unnoticed.",
-          "fix": "Log failed logins (user, IP, time) and alert on spikes."
+          "fix": "Log failed logins (user, IP, time) and alert on spikes.",
+          "source": "rule"
         },
         {
           "rule": "A09-NO-AUDIT",
@@ -422,7 +449,8 @@ window.OWASP_REPORT = {
           "line": 42,
           "snippet": "return res.status(401).json({ error: 'wrong username or password' });",
           "why": "Brute-force and credential-stuffing attacks go unnoticed.",
-          "fix": "Log failed logins (user, IP, time) and alert on spikes."
+          "fix": "Log failed logins (user, IP, time) and alert on spikes.",
+          "source": "rule"
         }
       ]
     },
@@ -444,7 +472,8 @@ window.OWASP_REPORT = {
           "line": 35,
           "snippet": "} catch (e) {",
           "why": "When the token check throws, the request is let in as a guest instead of denied.",
-          "fix": "Fail closed: any error in authentication or authorization must return 401/403."
+          "fix": "Fail closed: any error in authentication or authorization must return 401/403.",
+          "source": "rule"
         },
         {
           "rule": "A10-SWALLOWED",
@@ -455,7 +484,8 @@ window.OWASP_REPORT = {
           "line": 21,
           "snippet": "await s3.send(new CreateBucketCommand({ Bucket: BUCKET })).catch(() => {});",
           "why": "Failures disappear: no log, no alert, confusing behaviour later.",
-          "fix": "Log the error and handle it explicitly (retry, fail, alert)."
+          "fix": "Log the error and handle it explicitly (retry, fail, alert).",
+          "source": "rule"
         },
         {
           "rule": "A10-STACK-LEAK",
@@ -466,7 +496,8 @@ window.OWASP_REPORT = {
           "line": 149,
           "snippet": "res.status(500).json({ error: err.message, stack: err.stack });",
           "why": "Raw error messages reveal implementation details and edge cases to probe.",
-          "fix": "Map errors to safe, generic messages."
+          "fix": "Map errors to safe, generic messages.",
+          "source": "rule"
         }
       ]
     }

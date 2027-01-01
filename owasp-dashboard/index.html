@@ -63,6 +63,7 @@
     .finding .why b { color: var(--high); }
     .sev { width: 9px; height: 9px; border-radius: 50%; flex: none; display: inline-block; }
     .ok { color: var(--none); font-size: 13px; }
+    .ai { font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 5px; background: #8957e5; color: #fff; letter-spacing: .04em; }
     a { color: var(--low); }
     .more { font-size: 12px; }
     footer { color: var(--muted); font-size: 12px; margin-top: 32px; line-height: 1.6; }
@@ -114,7 +115,7 @@
     function render() {
       const s = R.summary;
       document.getElementById('meta').textContent =
-        `Target: ${R.target} · ${R.filesScanned} files · ${R.rulesChecked} rules · generated ${new Date(R.generatedAt).toLocaleString()}`;
+        `Target: ${R.target} · ${R.filesScanned} files · ${R.rulesChecked} rules${R.deepScan ? ` + AI deep scan (${R.deepScan.model}, ${R.deepScan.aiFindings} findings)` : ''} · generated ${new Date(R.generatedAt).toLocaleString()}`;
 
       // Donut: share of findings per severity.
       let acc = 0;
@@ -162,7 +163,7 @@
         </section>
 
         <footer>
-          Teaching scanner: simple pattern checks (see <code>rules.js</code>), so it can miss issues and flag false positives.
+          Teaching scanner: simple pattern checks (see <code>rules.js</code>), so it can miss issues and flag false positives. Findings marked AI come from the optional Claude deep scan (<code>deep-scan.js</code>) and should be verified by hand.
           Real audits combine tools like Semgrep, CodeQL, npm audit, Trivy and OWASP ZAP with manual review.<br>
           Category names and descriptions: <a href="https://top10.owasp.org/2025/" target="_blank" rel="noopener">OWASP Top 10:2025</a>.
         </footer>`;
@@ -214,7 +215,7 @@
           ${c.count && !list.length ? '<div class="ok">Hidden by the severity filter.</div>' : ''}
           ${list.map((f) => `
             <div class="finding">
-              <div class="t"><span class="sev" style="background:${color(f.severity)}"></span>${esc(f.title)}</div>
+              <div class="t"><span class="sev" style="background:${color(f.severity)}"></span>${esc(f.title)}${f.source === 'ai' ? ' <span class="ai" title="Found by the Claude deep scan">AI</span>' : ''}</div>
               <div class="loc">${esc(R.target.replace(/^(\.\.\/)+/, ""))}/${esc(f.file)}:${f.line} · ${esc(f.rule)} · ${f.severity}</div>
               <code>${esc(f.snippet)}</code>
               <p class="why"><b>Risk:</b> ${esc(f.why)}</p>

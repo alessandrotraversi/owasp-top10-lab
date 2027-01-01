@@ -20,6 +20,19 @@ open index.html         # double-click works too, no server needed
    - one card per category with every finding: file and line, code snippet, risk, fix, link to the OWASP page
    - severity filters
 
+## Deep scan with Claude (optional)
+
+`deep-scan.js` = the same rules + an AI review. It sends the source of `../app` to the Claude API (`@anthropic-ai/sdk`, model `claude-opus-5-6`), asks for OWASP Top 10:2025 findings as structured JSON, drops any that point to a file or line that doesn't exist or duplicate a rule finding, and writes the merged report. AI findings carry `"source": "ai"` and an **AI** badge in the dashboard.
+
+**It needs your own API key and every run is billed API usage.**
+
+```bash
+npm install
+cp .env.example .env     # put ANTHROPIC_API_KEY=sk-ant-... in it (never commit .env)
+npm run deep-scan:dry-run   # free, lists what would be sent
+npm run deep-scan
+```
+
 ## Criticality
 
 | Severity | Weight | Meaning |
